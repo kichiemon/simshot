@@ -325,8 +325,9 @@ public enum ArgParser {
         guard !options.statusBarTime.isEmpty else {
             throw SimshotError.usage("--status-bar-time must not be empty.")
         }
-        guard options.timeout > 0 else {
-            throw SimshotError.usage("--timeout must be a positive number of seconds (got \(options.timeout)).")
+        guard options.timeout.isFinite && options.timeout > 0 else {
+            throw SimshotError.usage(
+                "--timeout must be a finite positive number of seconds (got \(options.timeout)).")
         }
         guard options.wait >= 0 else {
             throw SimshotError.usage("--wait must not be negative (got \(options.wait)).")

@@ -229,6 +229,16 @@ final class ArgParserTests: XCTestCase {
             contains: "--wait")
     }
 
+    func testNonFiniteTimeoutRejected() {
+        for value in ["inf", "infinity", "nan"] {
+            assertUsage(
+                [
+                    "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c", "--devices", "d",
+                    "--scenes", "home", "--timeout", value,
+                ],
+                contains: "finite")
+        }
+    }
     func testZeroTimeoutRejected() {
         assertUsage(
             [
