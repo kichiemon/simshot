@@ -111,6 +111,14 @@ public enum ArgParser {
                     throw SimshotError.usage(
                         "--app-path must point to an .app bundle (got '\(appPathValue)').")
                 }
+                let infoPlist = appPathURL.appendingPathComponent("Info.plist")
+                var infoIsDirectory: ObjCBool = false
+                guard FileManager.default.fileExists(atPath: infoPlist.path, isDirectory: &infoIsDirectory),
+                    !infoIsDirectory.boolValue
+                else {
+                    throw SimshotError.usage(
+                        "--app-path must point to an .app bundle with an Info.plist (got '\(appPathValue)').")
+                }
                 options.appPath = appPathURL
             case "--bundle-id":
                 options.bundleID = try takeValue(for: flag, inline: inline, &index)

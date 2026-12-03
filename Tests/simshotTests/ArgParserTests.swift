@@ -105,7 +105,7 @@ final class ArgParserTests: XCTestCase {
     }
 
     func testAppPathSkipsBuildRequirements() throws {
-        let app = try makeTempApp(bundleID: nil)
+        let app = try makeTempApp(bundleID: "com.example.myapp")
         let options = try ArgParser.parseShoot([
             "--app-path", app.path,
             "--bundle-id", "com.example.myapp",
@@ -526,6 +526,25 @@ final class ArgParserTests: XCTestCase {
         XCTAssertThrowsError(
             try ArgParser.parseShoot([
                 "--app-path", dir.path,
+                "--bundle-id", "com.example.myapp",
+                "--devices", "iphone-17-pro-max",
+                "--scenes", "home",
+            ])
+        ) { error in
+            guard case SimshotError.usage = error else {
+                return XCTFail("expected usage, got \\(error)")
+            }
+        }
+    }
+    func testAppPathMissingInfoPlistIsRejected() throws {
+        let base = FileManager.default.temporaryDirectory
+            .appendingPathComponent("simshot-noplist-\\(UUID().uuidString)")
+        let app = base.appendingPathComponent("MyApp.app")
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: base) }
+        XCTAssertThrowsError(
+            try ArgParser.parseShoot([
+                "--app-path", app.path,
                 "--bundle-id", "com.example.myapp",
                 "--devices", "iphone-17-pro-max",
                 "--scenes", "home",

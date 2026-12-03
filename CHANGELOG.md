@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bundle is rejected at parse time with an actionable message instead of being
   accepted and failing later during install or bundle-id detection.
 
+- `ArgParser.parseShoot` now requires `--app-path` to point at an `.app`
+  bundle containing an `Info.plist`, so a bundle missing its plist (and
+  therefore its bundle identifier) is rejected at parse time instead of
+  being accepted and failing later during install or bundle-id detection.
+
 - `ArgParser.parseShoot` now validates that `--app-path` points to an existing
   directory, so a typo or a not-yet-built `.app` path fails at parse time with
   an actionable message instead of being accepted and failing later during
