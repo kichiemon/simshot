@@ -10,6 +10,11 @@ export default defineConfig({
   head: [
     ['meta', { name: 'theme-color', content: '#dc2626' }],
     ['link', { rel: 'icon', href: '/simshot/favicon.svg', type: 'image/svg+xml' }],
+    ['meta', { property: 'og:image', content: 'https://kichiemon.github.io/simshot/og.png' }],
+    ['meta', { property: 'og:image:width', content: '1280' }],
+    ['meta', { property: 'og:image:height', content: '640' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: 'https://kichiemon.github.io/simshot/og.png' }],
   ],
   themeConfig: {
     logo: '/favicon.svg',
