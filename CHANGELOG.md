@@ -16,7 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `ArgParser.parseShoot` now rejects non-finite `--timeout` values (such as `inf`,
+- `Simulator.slug` now strips path separators and rejects `.`/`..`-shaped
+  results (falling back to the UDID), so a simulator whose name contains a
+  slash or collapses to a traversal token can no longer turn into a nested or
+  parent/current directory component when used as an output folder name.
+
+- `ArgParser.parseShoot` now rejects non-finite `--timeout` values (such as `inf`,"
   `infinity`, or `nan`), which previously slipped past the positive-number check
   and disabled ProcessRunner's hard timeout. The check now requires a finite,
   positive number of seconds.

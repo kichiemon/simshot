@@ -19,14 +19,23 @@ public struct Simulator: Equatable {
     /// A filesystem-safe slug derived from the device name, e.g.
     /// "iPhone 17 Pro Max" -> "iphone-17-pro-max".
     public var slug: String {
+        // A slug is used as a single path component for the output directory, so
+        // it must never contain a path separator or collapse to `.`/`..`. Treat
+        // separators (and backslashes, which some tooling emits in device names)
+        // as word boundaries, and fall back to the UDID when nothing safe
+        // remains, so a simulator whose name is odd can never write outside the
+        // intended output tree or into the current/parent directory.
         let allowed = name.lowercased()
             .replacingOccurrences(of: "(", with: "")
             .replacingOccurrences(of: ")", with: "")
             .replacingOccurrences(of: "'", with: "")
             .replacingOccurrences(of: "\"", with: "")
-            .split(whereSeparator: { $0 == " " || $0 == "-" || $0 == "." || $0 == "," })
+            .split(whereSeparator: {
+                $0 == " " || $0 == "-" || $0 == "." || $0 == "," || $0 == "/" || $0 == "\\"
+            })
             .joined(separator: "-")
-        return allowed.isEmpty ? udid : allowed
+        guard !allowed.isEmpty && allowed != "." && allowed != ".." else { return udid }
+        return allowed
     }
 
     /// Whether a CLI token is a full UUID-formatted UDID (vs. a device name).

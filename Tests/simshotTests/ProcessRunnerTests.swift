@@ -49,5 +49,13 @@ final class SimulatorRuntimeTests: XCTestCase {
         XCTAssertEqual(simulator.slug, "iphone-17-pro-max")
         let pad = Simulator(name: "iPad Pro 13-inch (M5)", udid: "X", runtimeComponents: [26, 4])
         XCTAssertEqual(pad.slug, "ipad-pro-13-inch-m5")
+        // Path separators and traversal-shaped names must never survive into a
+        // slug, since it becomes an output directory component.
+        let tricky = Simulator(name: "Evil/../../name", udid: "UDID-1", runtimeComponents: [26, 4])
+        XCTAssertEqual(tricky.slug, "evil-name")
+        let dotdot = Simulator(name: "..", udid: "UDID-2", runtimeComponents: [26, 4])
+        XCTAssertEqual(dotdot.slug, "UDID-2")
+        let slashOnly = Simulator(name: "/", udid: "UDID-3", runtimeComponents: [26, 4])
+        XCTAssertEqual(slashOnly.slug, "UDID-3")
     }
 }
