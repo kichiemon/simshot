@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Simulator.resolve` now normalizes hyphens to spaces in both the CLI token and
+  the device name before matching, so a slug-style token such as
+  `ipad-pro-13-inch` resolves to a simulator whose name contains a hyphen
+  (`iPad Pro 13-inch`) instead of failing with "No available simulator
+  matching". Whitespace runs are collapsed on both sides, so double hyphens
+  no longer break matching either.
+
 - `Simulator.slug` now strips path separators and rejects `.`/`..`-shaped
   results (falling back to the UDID), so a simulator whose name contains a
   slash or collapses to a traversal token can no longer turn into a nested or

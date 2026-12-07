@@ -92,9 +92,19 @@ public struct Simulator: Equatable {
         }
 
         // Name -> substring match, newest runtime wins per distinct name.
-        let normalized = token.replacingOccurrences(of: "-", with: " ").lowercased()
+        // Normalize hyphens to spaces (and collapse runs of whitespace) in BOTH
+        // the token and the device name, so a slug-style token such as
+        // "ipad-pro-13-inch" still matches a device whose name contains hyphens
+        // ("iPad Pro 13-inch") instead of failing on the space/hyphen mismatch.
+        func normalize(_ value: String) -> String {
+            value.lowercased()
+                .replacingOccurrences(of: "-", with: " ")
+                .split(whereSeparator: { $0.isWhitespace })
+                .joined(separator: " ")
+        }
+        let normalized = normalize(token)
         var bestByName: [String: Simulator] = [:]
-        for device in devices where device.name.lowercased().contains(normalized) {
+        for device in devices where normalize(device.name).contains(normalized) {
             if let existing = bestByName[device.name] {
                 if isNewer(device.runtimeComponents, than: existing.runtimeComponents) {
                     bestByName[device.name] = device

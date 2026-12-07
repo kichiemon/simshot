@@ -112,6 +112,25 @@ final class SimctlProcessTests: XCTestCase {
         }
     }
 
+    func testResolveHyphenatedDeviceName() throws {
+        let json = """
+            {
+              "devices": {
+                "com.apple.CoreSimulator.SimRuntime.iOS-26-4": [
+                  { "name": "iPad Pro 13-inch", "udid": "\(Self.udidB)", "isAvailable": true }
+                ]
+              }
+            }
+            """
+        try withRunner { _, _ in
+            ProcessResult(status: 0, stdout: json, stderr: "")
+        } test: {
+            let resolved = try Simulator.resolve("ipad-pro-13-inch")
+            XCTAssertEqual(resolved.udid, Self.udidB)
+            XCTAssertEqual(resolved.name, "iPad Pro 13-inch")
+        }
+    }
+
     func testResolveNoMatch() {
         withRunner { _, _ in
             ProcessResult(status: 0, stdout: Self.devicesJSON(), stderr: "")
