@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Simulator.resolve` now rejects empty or separator-only tokens (whitespace
+  or hyphen-only, e.g. `"   "` or `"---"`) instead of letting an empty
+  `String.contains("")` match every available simulator and resolve to an
+  arbitrary one. Both cases throw `SimshotError.notFound` with the standard
+  "Run `simshot devices`" hint.
+
 - `Simulator.resolve` now normalizes hyphens to spaces in both the CLI token and
   the device name before matching, so a slug-style token such as
   `ipad-pro-13-inch` resolves to a simulator whose name contains a hyphen

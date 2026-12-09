@@ -81,7 +81,15 @@ public struct Simulator: Equatable {
     /// Duplicate names across iOS runtimes are de-duplicated in favor of the
     /// newest runtime, so `--devices iphone-17-pro-max` just works.
     public static func resolve(_ token: String) throws -> Simulator {
+        let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
         let devices = try listAvailable()
+
+        // An empty token must never silently match every device: `String.contains("")`
+        // is true for every name, which would otherwise make an empty/whitespace
+        // token resolve to an arbitrary simulator instead of failing clearly.
+        guard !token.isEmpty else {
+            throw SimshotError.notFound("No available simulator matching ''. Run `simshot devices` to list them.")
+        }
 
         // Full UUID -> exact match.
         if isUDID(token) {
@@ -103,6 +111,10 @@ public struct Simulator: Equatable {
                 .joined(separator: " ")
         }
         let normalized = normalize(token)
+        guard !normalized.isEmpty else {
+            throw SimshotError.notFound(
+                "No available simulator matching '\\(token)'. Run `simshot devices` to list them.")
+        }
         var bestByName: [String: Simulator] = [:]
         for device in devices where normalize(device.name).contains(normalized) {
             if let existing = bestByName[device.name] {

@@ -131,6 +131,23 @@ final class SimctlProcessTests: XCTestCase {
         }
     }
 
+    func testResolveEmptyTokenThrows() {
+        withRunner { _, _ in
+            ProcessResult(status: 0, stdout: Self.devicesJSON(), stderr: "")
+        } test: {
+            assertThrows(.notFound) {
+                try Simulator.resolve("   ")
+            } messageContains: {
+                $0.contains("devices")
+            }
+            assertThrows(.notFound) {
+                try Simulator.resolve("---")
+            } messageContains: {
+                $0.contains("devices")
+            }
+        }
+    }
+
     func testResolveNoMatch() {
         withRunner { _, _ in
             ProcessResult(status: 0, stdout: Self.devicesJSON(), stderr: "")
