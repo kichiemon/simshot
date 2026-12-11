@@ -126,6 +126,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   trimmed bundle id, so a padded `CFBundleIdentifier` in `Info.plist` can no
   longer leak into `--bundle-id`.
 
+- `ProcessRunner.run` (and `realRun`) now reject non-finite or non-positive
+  `timeout` values up front with `SimshotError.invalid`, instead of skipping
+  the kill loop (deadline already in the past) and blocking forever in
+  `waitUntilExit()` on a long-running child. This hardens the hard-timeout
+  guarantee for any caller that bypasses `ArgParser`'s own `--timeout` check.
+
 ## [0.2.2] - 2026-10-18
 
 ### Fixed

@@ -41,7 +41,15 @@ public enum ProcessRunner {
         timeout: TimeInterval,
         captureOutput: Bool = true
     ) throws -> ProcessResult {
-        try handler(executable, args, timeout, captureOutput)
+        // A non-finite or non-positive timeout would make `realRun` skip its
+        // kill loop (deadline already passed) and then block forever in
+        // `waitUntilExit()` on a long-running child, defeating the hard-timeout
+        // guarantee. Reject up front so callers fail loudly instead of hanging.
+        guard timeout.isFinite && timeout > 0 else {
+            throw SimshotError.invalid(
+                "ProcessRunner timeout must be a finite positive number of seconds (got \(timeout)).")
+        }
+        return try handler(executable, args, timeout, captureOutput)
     }
 
     /// The real `Process`-based implementation.
@@ -51,6 +59,10 @@ public enum ProcessRunner {
         timeout: TimeInterval,
         captureOutput: Bool
     ) throws -> ProcessResult {
+        guard timeout.isFinite && timeout > 0 else {
+            throw SimshotError.invalid(
+                "ProcessRunner timeout must be a finite positive number of seconds (got \(timeout)).")
+        }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = args

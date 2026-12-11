@@ -25,6 +25,32 @@ final class ProcessRunnerTests: XCTestCase {
             }
         }
     }
+
+    func testNonPositiveTimeoutIsRejected() {
+        for timeout in [0.0, -1.0] {
+            XCTAssertThrowsError(
+                try ProcessRunner.run("/bin/echo", ["hi"], timeout: timeout),
+                "expected invalid for timeout \(timeout)"
+            ) { error in
+                guard case SimshotError.invalid = error else {
+                    return XCTFail("expected .invalid, got \(error)")
+                }
+            }
+        }
+    }
+
+    func testNonFiniteTimeoutIsRejected() {
+        for timeout in [Double.infinity, -Double.infinity, Double.nan] {
+            XCTAssertThrowsError(
+                try ProcessRunner.run("/bin/echo", ["hi"], timeout: timeout),
+                "expected invalid for timeout \(timeout)"
+            ) { error in
+                guard case SimshotError.invalid = error else {
+                    return XCTFail("expected .invalid, got \(error)")
+                }
+            }
+        }
+    }
 }
 
 final class SimulatorRuntimeTests: XCTestCase {
