@@ -132,6 +132,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `waitUntilExit()` on a long-running child. This hardens the hard-timeout
   guarantee for any caller that bypasses `ArgParser`'s own `--timeout` check.
 
+- `Resizer.hasAlpha` now also reports images whose `CGImage` alpha info is
+  `.alphaOnly` (alpha data with no color channels) as carrying an alpha
+  channel, so `simshot verify` flags them as App Store-rejected and
+  `--resize` flattens them instead of passing them through untouched.
+
 ## [0.2.2] - 2026-10-18
 
 ### Fixed

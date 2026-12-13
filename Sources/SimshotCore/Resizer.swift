@@ -41,7 +41,7 @@ public enum Resizer {
     /// Whether the image carries an alpha channel.
     public static func hasAlpha(_ image: CGImage) -> Bool {
         switch image.alphaInfo {
-        case .premultipliedLast, .premultipliedFirst, .last, .first:
+        case .premultipliedLast, .premultipliedFirst, .last, .first, .alphaOnly:
             return true
         default:
             return false
