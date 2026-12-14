@@ -7,6 +7,7 @@
 ![License](https://img.shields.io/github/license/kichiemon/simshot?style=flat-square&color=blue)
 [![Swift Package Index](https://img.shields.io/badge/Swift_Package_Index-listed-F05138?logo=swift&logoColor=white&style=flat-square)](https://swiftpackageindex.com/kichiemon/simshot)
 ![Stars](https://img.shields.io/github/stars/kichiemon/simshot?style=social)
+[![Sponsor](https://img.shields.io/github/sponsors/kichiemon?style=social&label=Sponsor)](https://github.com/sponsors/kichiemon)
 
 Capture App Store-ready screenshots from the iOS Simulator with **`simctl` only — no XCUITest, no flaky test runners, no hangs.**
 
