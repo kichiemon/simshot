@@ -32,9 +32,19 @@ public struct Simulator: Equatable {
             .replacingOccurrences(of: "\"", with: "")
             .split(whereSeparator: {
                 $0 == " " || $0 == "-" || $0 == "." || $0 == "," || $0 == "/" || $0 == "\\"
+                    || $0.isWhitespace
+                    || ($0.unicodeScalars.first.map { $0.value < 0x20 } ?? false)
             })
             .joined(separator: "-")
-        guard !allowed.isEmpty && allowed != "." && allowed != ".." else { return udid }
+        // Defense in depth: even after splitting, never let a separator or a
+        // traversal token survive into a path component. Fall back to the UDID
+        // (which is already validated as a UUID-shaped token) when anything
+        // unsafe remains.
+        guard
+            !allowed.isEmpty && allowed != "." && allowed != ".."
+                && !allowed.contains("/") && !allowed.contains("\\")
+                && !allowed.contains("\0")
+        else { return udid }
         return allowed
     }
 

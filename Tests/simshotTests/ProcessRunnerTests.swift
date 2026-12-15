@@ -84,4 +84,11 @@ final class SimulatorRuntimeTests: XCTestCase {
         let slashOnly = Simulator(name: "/", udid: "UDID-3", runtimeComponents: [26, 4])
         XCTAssertEqual(slashOnly.slug, "UDID-3")
     }
+
+    func testSlugCollapsesWhitespaceAndControlChars() {
+        let tabby = Simulator(name: "Foo\tBar", udid: "UDID-4", runtimeComponents: [26, 4])
+        XCTAssertEqual(tabby.slug, "foo-bar")
+        let newline = Simulator(name: "Foo\nBar", udid: "UDID-5", runtimeComponents: [26, 4])
+        XCTAssertEqual(newline.slug, "foo-bar")
+    }
 }
