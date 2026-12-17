@@ -230,14 +230,21 @@ public enum ArgParser {
         guard !options.root.isEmpty else {
             throw SimshotError.usage("Output directory must not be empty.")
         }
+        guard !options.root.containsControlCharacter else {
+            throw SimshotError.usage("Output directory must not contain control characters.")
+        }
         for device in options.devices {
-            let isPath = device.contains("/") || device.contains("\\") || device == "." || device == ".."
+            let isPath =
+                device.contains("/") || device.contains("\\") || device == "." || device == ".."
+                || device.containsControlCharacter
             guard !isPath else {
                 throw SimshotError.usage("--devices entries must be single names, not paths (got '\(device)').")
             }
         }
         for language in options.languages {
-            let isPath = language.contains("/") || language.contains("\\") || language == "." || language == ".."
+            let isPath =
+                language.contains("/") || language.contains("\\") || language == "." || language == ".."
+                || language.containsControlCharacter
             guard !isPath else {
                 throw SimshotError.usage(
                     "--langs entries must be single language codes, not paths (got '\(language)').")
@@ -296,6 +303,9 @@ public enum ArgParser {
         guard !options.output.isEmpty else {
             throw SimshotError.usage("--output must not be empty.")
         }
+        guard !options.output.containsControlCharacter else {
+            throw SimshotError.usage("--output must not contain control characters.")
+        }
         return options
     }
 
@@ -310,8 +320,14 @@ public enum ArgParser {
         if let project = options.project, project.isEmpty {
             throw SimshotError.usage("--project must not be empty.")
         }
+        if let project = options.project, project.containsControlCharacter {
+            throw SimshotError.usage("--project must not contain control characters.")
+        }
         if let workspace = options.workspace, workspace.isEmpty {
             throw SimshotError.usage("--workspace must not be empty.")
+        }
+        if let workspace = options.workspace, workspace.containsControlCharacter {
+            throw SimshotError.usage("--workspace must not contain control characters.")
         }
         if options.project != nil && options.workspace != nil {
             throw SimshotError.usage("--project and --workspace are mutually exclusive.")
@@ -319,11 +335,20 @@ public enum ArgParser {
         guard !options.outputDir.isEmpty else {
             throw SimshotError.usage("--output must not be empty.")
         }
+        guard !options.outputDir.containsControlCharacter else {
+            throw SimshotError.usage("--output must not contain control characters.")
+        }
         guard !options.derivedData.isEmpty else {
             throw SimshotError.usage("--derived-data must not be empty.")
         }
+        guard !options.derivedData.containsControlCharacter else {
+            throw SimshotError.usage("--derived-data must not contain control characters.")
+        }
         guard !options.statusBarTime.isEmpty else {
             throw SimshotError.usage("--status-bar-time must not be empty.")
+        }
+        guard !options.statusBarTime.containsControlCharacter else {
+            throw SimshotError.usage("--status-bar-time must not contain control characters.")
         }
         guard options.timeout.isFinite && options.timeout > 0 else {
             throw SimshotError.usage(
@@ -343,6 +368,9 @@ public enum ArgParser {
             guard let scheme = options.scheme, !scheme.isEmpty else {
                 throw SimshotError.usage("--scheme is required.")
             }
+            guard !scheme.containsControlCharacter else {
+                throw SimshotError.usage("--scheme must not contain control characters.")
+            }
         }
         if options.bundleID.isEmpty {
             if let appPath = options.appPath,
@@ -353,6 +381,9 @@ public enum ArgParser {
                 throw SimshotError.usage(
                     "--bundle-id is required (or pass --app-path pointing at an .app with a readable Info.plist).")
             }
+        }
+        guard !options.bundleID.containsControlCharacter else {
+            throw SimshotError.usage("--bundle-id must not contain control characters.")
         }
         guard !options.devices.isEmpty else {
             throw SimshotError.usage("--devices is required (e.g. iphone-17-pro-max,ipad-pro-13).")
@@ -365,7 +396,10 @@ public enum ArgParser {
                 throw SimshotError.usage("Provide --shots <config.json> or --scenes home,trace,...")
             }
             for scene in options.scenes {
-                guard !scene.contains("/") && !scene.contains("\\") && scene != "." && scene != ".." else {
+                guard
+                    !scene.contains("/") && !scene.contains("\\") && scene != "." && scene != ".."
+                        && !scene.containsControlCharacter
+                else {
                     throw SimshotError.usage("--scenes entries must be single names, not paths (got '\(scene)').")
                 }
             }
@@ -380,6 +414,7 @@ public enum ArgParser {
         for language in options.languages {
             let languageIsPath =
                 language.contains("/") || language.contains("\\") || language == "." || language == ".."
+                || language.containsControlCharacter
             guard !languageIsPath else {
                 throw SimshotError.usage(
                     "--langs entries must be single language codes, not paths (got '\(language)').")
@@ -388,6 +423,7 @@ public enum ArgParser {
         for device in options.devices {
             let deviceIsPath =
                 device.contains("/") || device.contains("\\") || device == "." || device == ".."
+                || device.containsControlCharacter
             guard !deviceIsPath else {
                 throw SimshotError.usage(
                     "--devices entries must be single names or UDIDs, not paths (got '\(device)').")

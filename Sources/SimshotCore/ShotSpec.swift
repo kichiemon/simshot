@@ -94,10 +94,18 @@ public struct Shot: Codable, Equatable {
                 forKey: .scene, in: container,
                 debugDescription: "scene must not be empty")
         }
-        guard !name.contains("/") && !name.contains("\\") && name != "." && name != ".." else {
+        guard
+            !name.contains("/") && !name.contains("\\") && name != "." && name != ".."
+                && !name.containsControlCharacter
+        else {
             throw DecodingError.dataCorruptedError(
                 forKey: .name, in: container,
                 debugDescription: "name must be a single file name, not a path")
+        }
+        guard !scene.containsControlCharacter else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .scene, in: container,
+                debugDescription: "scene must not contain control characters")
         }
         guard wait >= 0 else {
             throw DecodingError.dataCorruptedError(

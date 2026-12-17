@@ -75,5 +75,13 @@ public enum Log {
     }
 }
 
+/// Whether a string contains a control character (including NUL) that could
+/// truncate a C-string argument or corrupt a file path.
+extension String {
+    public var containsControlCharacter: Bool {
+        unicodeScalars.contains { $0.value < 0x20 || $0.value == 0x7F }
+    }
+}
+
 /// The current simshot semantic version.
 public let simshotVersion = "0.2.2"
