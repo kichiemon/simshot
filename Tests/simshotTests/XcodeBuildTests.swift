@@ -137,4 +137,18 @@ final class XcodeBuildTests: XCTestCase {
         addTeardownBlock { try? FileManager.default.removeItem(at: root) }
         XCTAssertNil(XcodeBuild.findApp(derivedDataPath: root.path))
     }
+
+    func testFindAppIgnoresNonDirectoryAppEntries() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("simshot-dd-\(UUID().uuidString)")
+        let products = root.appendingPathComponent("Build/Products")
+        let configDir = products.appendingPathComponent("Debug-iphonesimulator")
+        try FileManager.default.createDirectory(at: configDir, withIntermediateDirectories: true)
+        // A stray file that merely ends in .app must not be treated as a bundle.
+        try Data("not a bundle".utf8).write(to: configDir.appendingPathComponent("Fake.app"))
+        try FileManager.default.createDirectory(
+            at: configDir.appendingPathComponent("Real.app"), withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        XCTAssertEqual(XcodeBuild.findApp(derivedDataPath: root.path)?.lastPathComponent, "Real.app")
+    }
 }

@@ -75,6 +75,11 @@ public enum XcodeBuild {
         if let direct =
             entries
             .filter({ $0.pathExtension == "app" })
+            .filter({ url in
+                var isDirectory: ObjCBool = false
+                return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+                    && isDirectory.boolValue
+            })
             .sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
             .first
         {
@@ -101,6 +106,11 @@ public enum XcodeBuild {
             if let app =
                 apps
                 .filter({ $0.pathExtension == "app" })
+                .filter({ url in
+                    var isDirectory: ObjCBool = false
+                    return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+                        && isDirectory.boolValue
+                })
                 .sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
                 .first
             {
