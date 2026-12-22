@@ -123,9 +123,39 @@ public enum Resizer {
             }
         }
 
-        let parent = url.deletingLastPathComponent()
-        if let resolved = try? fm.destinationOfSymbolicLink(atPath: parent.path) {
-            throw ResizerError.writeFailed(url, "refusing to write through symlinked directory \(resolved)")
+        // Normalize to an absolute path so the ancestor walk below terminates
+        // reliably even when `url` is relative (a relative single-component
+        // path does not reduce to "/" under deletingLastPathComponent()).
+        let rawParent = url.deletingLastPathComponent()
+        let parent: URL
+        if rawParent.path.hasPrefix("/") {
+            parent = rawParent
+        } else {
+            parent = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent(rawParent.path)
+        }
+        // Walk every ancestor of the output path, not just the immediate parent:
+        // a symlink anywhere up the tree (e.g. a symlinked `--output` root)
+        // would otherwise let a write escape the intended output directory even
+        // though the immediate parent itself is a real directory.
+        // macOS exposes several system directories through symlinks (/var, /tmp,
+        // /etc, /home). Those are expected and must not be treated as a
+        // user-controlled escape hatch, so they are skipped here.
+        let systemSymlinks: Set<String> = ["/var", "/tmp", "/etc", "/home"]
+        var ancestor = parent
+        while true {
+            let resolved = try? fm.destinationOfSymbolicLink(atPath: ancestor.path)
+            if resolved != nil && !systemSymlinks.contains(ancestor.path) {
+                throw ResizerError.writeFailed(
+                    url, "refusing to write through symlinked directory \(resolved!)")
+            }
+            if ancestor.path == "/" {
+                break
+            }
+            let next = ancestor.deletingLastPathComponent()
+            if next.path == ancestor.path {
+                break
+            }
+            ancestor = next
         }
         guard fm.fileExists(atPath: parent.path, isDirectory: &isDirectory), isDirectory.boolValue else {
             throw ResizerError.writeFailed(url, "output directory does not exist: \(parent.path)")

@@ -137,6 +137,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   channel, so `simshot verify` flags them as App Store-rejected and
   `--resize` flattens them instead of passing them through untouched.
 
+- `Resizer.writePNG` now refuses to write through any symlinked ancestor of the
+  output path, not just the immediate parent directory. Previously a symlinked
+  `--output` root with a real subdirectory underneath it let writes escape the
+  intended output tree. System symlinks (`/var`, `/tmp`, `/etc`, `/home`) are
+  still allowed since they are expected on macOS.
+
 ## [0.2.2] - 2026-10-18
 
 ### Fixed

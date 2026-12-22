@@ -124,6 +124,27 @@ final class ResizerFailureTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: realParent.appendingPathComponent("out.png").path))
     }
 
+    func testRefusesToWriteThroughSymlinkedAncestor() throws {
+        let dir = try tempDir()
+        let realParent = dir.appendingPathComponent("real")
+        try FileManager.default.createDirectory(at: realParent, withIntermediateDirectories: false)
+        let realSubdir = realParent.appendingPathComponent("sub")
+        try FileManager.default.createDirectory(at: realSubdir, withIntermediateDirectories: false)
+        let linkParent = dir.appendingPathComponent("linked")
+        try FileManager.default.createSymbolicLink(atPath: linkParent.path, withDestinationPath: realParent.path)
+
+        // Immediate parent (linked/sub) is not itself a symlink, but an ancestor
+        // (linked) is, so the write must still be refused.
+        let url = linkParent.appendingPathComponent("sub").appendingPathComponent("out.png")
+        XCTAssertThrowsError(try Resizer.writePNG(makePNG(width: 16, height: 16), to: url)) { error in
+            guard case ResizerError.writeFailed(_, let reason) = error else {
+                return XCTFail("expected .writeFailed, got \(error)")
+            }
+            XCTAssertTrue(reason.contains("symlink"), "reason should mention symlink: \(reason)")
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: realSubdir.appendingPathComponent("out.png").path))
+    }
+
     // MARK: - makeAppStoreImage
 
     func testMakeAppStoreImageWithMissingInput() throws {
