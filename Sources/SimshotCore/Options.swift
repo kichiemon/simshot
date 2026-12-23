@@ -451,6 +451,21 @@ public enum ArgParser {
             guard !key.isEmpty, !val.isEmpty else {
                 throw SimshotError.usage("Invalid --locales entry '\(pair)' (expected lang=locale)")
             }
+            // Language codes and locales become launch arguments and (for the
+            // key) path components, so reject control characters and any path
+            // traversal token, consistent with the other CLI tokens.
+            let keyIsUnsafe =
+                key.containsControlCharacter
+                || key.contains("/") || key.contains("\\") || key == "." || key == ".."
+            guard !keyIsUnsafe else {
+                throw SimshotError.usage(
+                    "Invalid --locales entry '\(pair)': language code must be a single name, "
+                        + "not a path or control characters")
+            }
+            guard !val.containsControlCharacter else {
+                throw SimshotError.usage(
+                    "Invalid --locales entry '\(pair)': locale must not contain control characters")
+            }
             result[key] = val
         }
         return result

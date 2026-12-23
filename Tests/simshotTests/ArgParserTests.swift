@@ -328,6 +328,33 @@ final class ArgParserTests: XCTestCase {
             contains: "--locales")
     }
 
+    func testLocalesRejectsControlCharsInKey() {
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c", "--devices", "d",
+                "--scenes", "home", "--locales", "ja\u{1F}=ja_JP",
+            ],
+            contains: "--locales")
+    }
+
+    func testLocalesRejectsPathLikeKey() {
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c", "--devices", "d",
+                "--scenes", "home", "--locales", "../x=ja_JP",
+            ],
+            contains: "--locales")
+    }
+
+    func testLocalesRejectsControlCharsInValue() {
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c", "--devices", "d",
+                "--scenes", "home", "--locales", "ja=ja\u{0001}_JP",
+            ],
+            contains: "--locales")
+    }
+
     func testMissingShotsFile() {
         XCTAssertThrowsError(
             try ArgParser.parseShoot([
