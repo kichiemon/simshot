@@ -177,6 +177,12 @@ final class ArgParserTests: XCTestCase {
         assertUsage(["--project", "MyApp.xcodeproj", "--scheme"], contains: "--scheme")
     }
 
+    func testFlagConsumedAsValueIsRejected() {
+        assertUsage(
+            ["--project", "--scheme", "MyApp", "--bundle-id", "c", "--devices", "d", "--scenes", "home"],
+            contains: "Missing value")
+    }
+
     func testUnexpectedPositionalArgument() {
         assertUsage(["MyApp.xcodeproj"], contains: "positional")
     }

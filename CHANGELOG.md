@@ -143,6 +143,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   intended output tree. System symlinks (`/var`, `/tmp`, `/etc`, `/home`) are
   still allowed since they are expected on macOS.
 
+- `ArgParser.takeValue` now detects when a value position is occupied by another
+  flag (e.g. `--project --scheme MyApp ...`) and reports `Missing value for
+  <flag>` instead of silently swallowing the flag as the value. Single-dash
+  tokens that are not flags (such as negative numbers like `-5`) are still
+  accepted as values so range checks can produce their own error messages.
+
 ## [0.2.2] - 2026-10-18
 
 ### Fixed

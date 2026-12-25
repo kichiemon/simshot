@@ -66,6 +66,9 @@ public enum ArgParser {
                 guard index + 1 < args.count else {
                     throw SimshotError.usage("Missing value for \(flag)")
                 }
+                guard !ArgParser.isFlagToken(args[index + 1]) else {
+                    throw SimshotError.usage("Missing value for \(flag)")
+                }
                 index += 1
                 rawValue = args[index]
             }
@@ -189,6 +192,9 @@ public enum ArgParser {
                 guard index + 1 < args.count else {
                     throw SimshotError.usage("Missing value for \(flag)")
                 }
+                guard !ArgParser.isFlagToken(args[index + 1]) else {
+                    throw SimshotError.usage("Missing value for \(flag)")
+                }
                 index += 1
                 rawValue = args[index]
             }
@@ -267,6 +273,9 @@ public enum ArgParser {
                 rawValue = inline
             } else {
                 guard index + 1 < args.count else {
+                    throw SimshotError.usage("Missing value for \(flag)")
+                }
+                guard !ArgParser.isFlagToken(args[index + 1]) else {
                     throw SimshotError.usage("Missing value for \(flag)")
                 }
                 index += 1
@@ -436,6 +445,24 @@ public enum ArgParser {
         value.split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+    }
+
+    /// Returns `true` when `token` looks like a CLI flag rather than a value.
+    ///
+    /// Used by `takeValue` to detect a value position that was actually
+    /// occupied by another flag (e.g. `--project --scheme ...`), which means
+    /// the user omitted the value. A leading dash followed by a digit (such as
+    /// `-5`) is treated as a (possibly negative) value so that range checks
+    /// can produce their own, more specific error message.
+    static func isFlagToken(_ token: String) -> Bool {
+        if token.hasPrefix("--") {
+            return true
+        }
+        guard token.count >= 2, token.hasPrefix("-") else {
+            return false
+        }
+        let second = token[token.index(after: token.startIndex)]
+        return second.isLetter
     }
 
     /// Parse `lang=locale,lang=locale` overrides.
