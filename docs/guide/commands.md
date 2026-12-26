@@ -94,6 +94,9 @@ would reject or ignore, so a bad capture fails CI instead of failing review.
 `raw/` (the untouched `simctl` captures) is skipped — `verify` inspects the App
 Store copies, so run `shoot` with `--resize` first.
 
+Repeated `--devices` / `--langs` entries are de-duplicated, so the same folder
+is never listed or counted twice.
+
 ```text
 $ simshot verify appstore --devices iphone-17-pro-max --langs ja,en
 simshot verify — appstore

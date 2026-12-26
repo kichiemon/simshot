@@ -54,7 +54,7 @@ For per-shot control (wait seconds, strokes, scrollBottom), pass `--shots <shots
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `name` | string | — | Output filename, e.g. `04_home.png` |
+| `name` | string | — | Output filename, e.g. `04_home.png`; must be unique |
 | `scene` | string | — | Scene name passed as `--screenshot-scene` |
 | `strokes` | int | `nil` | Passed as `--screenshot-strokes` |
 | `scrollBottom` | bool | `false` | Passes `--screenshot-scroll-bottom` |
@@ -62,6 +62,8 @@ For per-shot control (wait seconds, strokes, scrollBottom), pass `--shots <shots
 | `uiTesting` | bool | `true` | Whether to pass `--ui-testing` |
 
 The file may be either a bare array of shots or `{ "shots": [...] }`.
+
+Shot names are output filenames, so they must be unique: a repeated name (also `--scenes home,home`) is rejected before the build starts instead of silently overwriting the earlier capture.
 
 ## Devices
 

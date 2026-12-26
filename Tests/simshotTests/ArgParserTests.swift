@@ -453,6 +453,53 @@ final class ArgParserTests: XCTestCase {
         XCTAssertEqual(options.shots[0].wait, 9)
     }
 
+    func testDuplicateShotNamesRejected() throws {
+        let config = try writeTempShots(
+            """
+            [
+              { "name": "01_home.png", "scene": "home" },
+              { "name": "02_detail.png", "scene": "detail" },
+              { "name": "01_home.png", "scene": "settings" }
+            ]
+            """)
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c",
+                "--devices", "d", "--shots", config.path,
+            ], contains: "Duplicate shot name: '01_home.png'")
+    }
+
+    func testDuplicateShotNamesRejectedCaseInsensitively() throws {
+        let config = try writeTempShots(
+            """
+            [
+              { "name": "01_Home.png", "scene": "home" },
+              { "name": "01_home.png", "scene": "detail" }
+            ]
+            """)
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c",
+                "--devices", "d", "--shots", config.path,
+            ], contains: "Duplicate shot name")
+    }
+
+    func testDuplicateScenesRejected() {
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c",
+                "--devices", "d", "--scenes", "home,detail,home",
+            ], contains: "Duplicate shot name")
+    }
+
+    func testDuplicateLangsRejected() {
+        assertUsage(
+            [
+                "--project", "MyApp.xcodeproj", "--scheme", "MyApp", "--bundle-id", "c",
+                "--devices", "d", "--scenes", "home", "--langs", "ja,en,JA",
+            ], contains: "Duplicate --langs entry 'JA'")
+    }
+
     private func invalidShotsMessage(_ config: URL, file: StaticString = #filePath, line: UInt = #line) throws
         -> String
     {
@@ -636,6 +683,15 @@ final class ArgParserTests: XCTestCase {
         ])
         XCTAssertEqual(options.root, "/tmp/out")
         XCTAssertEqual(options.devices, ["a", "b"])
+        XCTAssertEqual(options.languages, ["ja", "en"])
+    }
+
+    func testParseVerifyDedupesRepeatedDevicesAndLangs() throws {
+        let options = try ArgParser.parseVerify([
+            "--devices", "iphone-17-pro-max,iphone-17-pro-max,ipad-pro-13",
+            "--langs", "ja,en,JA",
+        ])
+        XCTAssertEqual(options.devices, ["iphone-17-pro-max", "ipad-pro-13"])
         XCTAssertEqual(options.languages, ["ja", "en"])
     }
 

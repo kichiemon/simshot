@@ -256,7 +256,17 @@ public enum ArgParser {
                     "--langs entries must be single language codes, not paths (got '\(language)').")
             }
         }
+        // Same device/language repeated would otherwise be walked twice, so the
+        // report lists the folder twice and counts its files twice.
+        options.devices = dedupe(options.devices)
+        options.languages = dedupe(options.languages)
         return options
+    }
+
+    /// Drop repeated tokens (case-insensitively) while keeping first-seen order.
+    static func dedupe(_ values: [String]) -> [String] {
+        var seen = Set<String>()
+        return values.filter { seen.insert($0.lowercased()).inserted }
     }
 
     /// Parse raw CLI arguments into a validated `InitOptions`.
@@ -417,9 +427,25 @@ public enum ArgParser {
             }
         }
 
+        // Two shots with the same name write the same output file: the second
+        // capture silently overwrites the first and `verify` sees fewer
+        // screenshots than the config lists. macOS volumes are case-insensitive
+        // by default, so compare folded names.
+        var seenShotNames: [String: String] = [:]
+        for shot in options.shots {
+            let key = shot.name.lowercased()
+            if let first = seenShotNames[key] {
+                throw SimshotError.usage(
+                    "Duplicate shot name: '\(shot.name)' and '\(first)' would write the same file. "
+                        + "Give each shot a unique name.")
+            }
+            seenShotNames[key] = shot.name
+        }
+
         // Languages and device tokens become path components (device tokens are
         // also used as directory names), so reject anything that could escape the
         // output tree or collapse to "."/"..".
+        var seenLanguages = Set<String>()
         for language in options.languages {
             let languageIsPath =
                 language.contains("/") || language.contains("\\") || language == "." || language == ".."
@@ -427,6 +453,9 @@ public enum ArgParser {
             guard !languageIsPath else {
                 throw SimshotError.usage(
                     "--langs entries must be single language codes, not paths (got '\(language)').")
+            }
+            guard seenLanguages.insert(language.lowercased()).inserted else {
+                throw SimshotError.usage("Duplicate --langs entry '\(language)'.")
             }
         }
         for device in options.devices {

@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `simshot shoot` now rejects duplicate shot names (`--shots` config or
+  `--scenes home,home`) with a `Duplicate shot name` usage error instead of
+  letting the second capture silently overwrite the first file. Names are
+  compared case-insensitively because macOS volumes are. Duplicate `--langs`
+  entries are rejected the same way. `simshot verify` de-duplicates repeated
+  `--devices` / `--langs` entries so a folder is never listed or counted twice.
+
 - `Simulator.resolve` now rejects empty or separator-only tokens (whitespace
   or hyphen-only, e.g. `"   "` or `"---"`) instead of letting an empty
   `String.contains("")` match every available simulator and resolve to an

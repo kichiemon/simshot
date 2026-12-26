@@ -330,7 +330,7 @@ Names are matched case-insensitively and hyphen/dash-insensitively. When the sam
 
 ### Shot config
 
-`shots.json` gives full control over names, scenes, and settle times. Every field except `name` and `scene` is optional.
+`shots.json` gives full control over names, scenes, and settle times. Every field except `name` and `scene` is optional. Shot names must be unique (they are the output filenames); a duplicate is rejected before the build starts.
 
 ```json
 {
